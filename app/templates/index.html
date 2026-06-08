@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Real-Time Library Demand Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    {% set data = submitted_data or {} %}
+
+    <main class="page">
+        <section class="card">
+            <h1>Real-Time Library Book Demand Prediction</h1>
+            <p class="subtitle">
+                Flask → Kafka → Spark Streaming → ML Model → Kafka → Web
+            </p>
+
+            <form method="POST" class="form">
+                <label>
+                    Genre
+                    <select name="genre" required>
+                        {% for genre in ["Fiction", "Science", "History", "Technology", "Medicine", "Business", "Psychology", "Art"] %}
+                            <option value="{{ genre }}" {% if data.get("genre", "Technology") == genre %}selected{% endif %}>{{ genre }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <label>
+                    Publication Year
+                    <input type="number" name="publication_year" min="1980" max="2026" value="{{ data.get('publication_year', 2020) }}" required>
+                </label>
+
+                <label>
+                    Pages
+                    <input type="number" name="pages" min="50" max="1200" value="{{ data.get('pages', 360) }}" required>
+                </label>
+
+                <label>
+                    Average Rating
+                    <input type="number" name="average_rating" min="1.0" max="5.0" step="0.1" value="{{ data.get('average_rating', 4.6) }}" required>
+                </label>
+
+                <label>
+                    Available Copies
+                    <input type="number" name="available_copies" min="1" max="30" value="{{ data.get('available_copies', 8) }}" required>
+                </label>
+
+                <label>
+                    Author Popularity
+                    <input type="number" name="author_popularity" min="1" max="100" value="{{ data.get('author_popularity', 85) }}" required>
+                </label>
+
+                <button type="submit">Predict Demand</button>
+            </form>
+
+            {% if error %}
+                <div class="error">
+                    <strong>Error:</strong> {{ error }}
+                </div>
+            {% endif %}
+
+            {% if result %}
+                <section class="result">
+                    {% if result.status == "success" %}
+                        <h2>Prediction Result</h2>
+                        <p class="demand">
+                            {{ result.predicted_monthly_borrows }} monthly borrows
+                        </p>
+                        <p class="meta">
+                            Request ID: {{ result.request_id }}
+                        </p>
+                    {% else %}
+                        <h2>Prediction Failed</h2>
+                        <p>{{ result.error }}</p>
+                    {% endif %}
+                </section>
+            {% endif %}
+
+            {% if submitted_data %}
+                <section class="json-box">
+                    <h3>Request sent to Kafka</h3>
+                    <pre>{{ submitted_data | tojson(indent=2) }}</pre>
+                </section>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
