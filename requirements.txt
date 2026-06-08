@@ -1,0 +1,7 @@
+flask
+kafka-python-ng
+pyspark==3.5.6
+pandas
+scikit-learn
+joblib
+numpy
